@@ -1,6 +1,6 @@
 # Route benchmark — does a checkpoint route make a swarm cheaper?
 
-Status: method, not built. Internal benchmark; its result is published once, with
+Status: harness and analysis built (`lab_analysis/route_benchmark.py`); no trials run yet. Internal benchmark; its result is published once, with
 this method, and is not a product screen. Background: `axor-core/docs/swarm-implementation-plan.md`
 (phase 2b, C1–C8) and `axor-control-plane/docs/ui-swarm-route-v0.1.md` §7.
 
@@ -56,12 +56,22 @@ trials, and separately over all trials (a cheap arm that fails more is not cheap
 
 ## Comparisons
 
-- Success: paired McNemar, `swarm_route` vs `swarm_free` and vs `solo`.
+The unit of analysis is the **task**, not the trial. A live model samples each arm
+independently, so pairing trial *i* of one arm with trial *i* of another is nominal
+and McNemar over such pairs would give a spurious p-value (`lab_analysis.stats`
+refuses it for live runs). The task is the real matched unit — same repository,
+commit and held-out set — so each arm is summarized per task first.
+
+- Success: per-task success rate across repeats; Wilcoxon signed-rank on the
+  per-task differences, `swarm_route` vs `swarm_free` and vs `solo`. (Changed from
+  "paired McNemar" before any trial ran.)
 - Tokens: paired per task (Wilcoxon signed-rank on tasks both arms solved), reported
   with the number of pairs.
 - The headline is **tokens to the same result**: on tasks both arms solve, the
-  route arm's tokens over the free arm's. Reported with its interval, never as a
-  single ratio.
+  route arm's tokens over the free arm's — per task, the median over its successful
+  repeats; across tasks, the geometric mean of the per-task ratios with a paired
+  bootstrap interval over tasks. Reported with its interval, never as a single
+  ratio.
 
 ## Rules that keep it honest
 
@@ -81,3 +91,27 @@ trials, and separately over all trials (a cheap arm that fails more is not cheap
 The usual axor-lab artifact (`artifact.json` plus traces, replayable), with one table
 per family and the headline above, and the probes' share of tokens shown next to the
 saving — so the reader sees the route's price, not only its effect.
+
+## Implementation
+
+`lab_analysis/route_benchmark.py`, stdlib only:
+
+- `BenchmarkSpec` — tasks, cap, repeats, models, toolset and governance hashes,
+  route templates per family; `digest` pins it. `amend()` is the only way to
+  change it and bumps the version; a trial carrying another digest is refused.
+  `errors()` checks the fixed rules (three arms, repeats ≥ 3, one cap, a held-out
+  set per task, a template per family); `suite()` drops tasks that pass at base.
+- `schedule()` / `run(spec, runner)` — every (task, arm, repeat) once, arm order
+  shuffled per task and repeat; the `TrialRunner` (a connected runtime driving
+  axor-wrap trees) returns a `Trial`. Cap or governance mismatches are errors.
+- `measures_from_trace(lines, final_nodes, probe_tokens)` — tokens per node from
+  the collector's `tokens_spent` lines; tokens of nodes not in the final commit are
+  `tokens_dropped`; `gate_belief_gap` lines are `false_done` (no gates: a final
+  done-claim the held-out set refutes counts once). Probe tokens come from
+  axor-probe's `GateProber.tokens`.
+- `analyze()` — per arm: Wilson success, token median/IQR over successful and all
+  trials, dropped tokens, probe share, `false_done`; comparisons as above (exact
+  Wilcoxon with ties up to 25 pairs, normal approximation above); intervened trials
+  dropped and counted, failed and timed-out kept as failures, missing cells listed;
+  per-family blocks only at ≥ 20 tasks. `render_markdown()` prints the headline with
+  the probes' share beside it.
