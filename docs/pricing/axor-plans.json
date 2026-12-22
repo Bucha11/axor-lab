@@ -1,6 +1,6 @@
 {
   "free": {
-    "name": "Community",
+    "name": "Free",
     "price_usd": 0,
     "price_period": "month",
     "max_suites": null,
@@ -10,25 +10,17 @@
     "capabilities": ["hosted_execution"]
   },
   "team": {
-    "name": "Team Workspace",
-    "price_usd": 299,
+    "name": "Team",
+    "price_usd": 30,
     "price_period": "month",
+    "price_unit": "per developer and per production agent",
     "max_suites": null,
     "max_artifacts": null,
     "max_hosted_runtimes": null,
-    "capabilities": ["hosted_execution"]
-  },
-  "security": {
-    "name": "Security Workspace",
-    "price_usd": 1500,
-    "price_period": "month",
-    "max_suites": null,
-    "max_artifacts": null,
-    "max_hosted_runtimes": null,
-    "capabilities": ["hosted_execution", "private_registry", "governance"]
+    "capabilities": ["hosted_execution", "private_registry", "governance", "control_plane"]
   },
   "enterprise": {
-    "name": "Enterprise Platform",
+    "name": "Enterprise",
     "price_usd": 30000,
     "price_period": "year",
     "max_suites": null,

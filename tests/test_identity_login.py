@@ -46,7 +46,7 @@ def _jwk(public_key: Ed25519PrivateKey) -> dict:
 _CATALOG = {
     "free": {"name": "free", "price_usd": 0, "max_suites": 1, "max_artifacts": 0,
              "max_hosted_runtimes": 0, "capabilities": []},
-    "team": {"name": "team", "price_usd": 299, "max_suites": None,
+    "team": {"name": "team", "price_usd": 30, "max_suites": None,
              "max_artifacts": 100, "max_hosted_runtimes": 5,
              "capabilities": ["hosted_execution"]},
 }

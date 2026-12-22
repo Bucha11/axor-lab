@@ -389,6 +389,9 @@ export interface Plan {
   plan_id: string;
   name: string;
   price_usd?: number;
+  /** what price_usd is charged for and how often; a month when absent */
+  price_period?: string;
+  price_unit?: string;
   max_suites: number | null;
   max_artifacts: number | null;
   max_hosted_runtimes: number | null;

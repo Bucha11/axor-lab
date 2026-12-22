@@ -39,11 +39,12 @@ class TestCatalogShape(unittest.TestCase):
         self.assertEqual(CATALOG["free"]["capabilities"], ["hosted_execution"])
         self.assertEqual(CATALOG["free"]["max_hosted_runtimes"], 1)
         self.assertGreater(CATALOG["free"]["max_hosted_runs_per_month"], 0)
-        self.assertIn("hosted_execution", CATALOG["team"]["capabilities"])
-        self.assertIn("governance", CATALOG["security"]["capabilities"])
-        self.assertIn("control_plane", CATALOG["enterprise"]["capabilities"])
-        # governance is Security+, NOT Team
-        self.assertNotIn("governance", CATALOG["team"]["capabilities"])
+        # Team is everything, at one price for a developer and an agent
+        self.assertEqual(set(CATALOG), {"free", "team", "enterprise"})
+        self.assertEqual(set(CATALOG["team"]["capabilities"]), set(ALL_CAPABILITIES))
+        self.assertEqual(set(CATALOG["enterprise"]["capabilities"]), set(ALL_CAPABILITIES))
+        self.assertEqual(CATALOG["team"]["price_usd"], 30)
+        self.assertNotIn("governance", CATALOG["free"]["capabilities"])
         # a lapse fallback must exist
         self.assertIn("free", CATALOG)
 
@@ -59,9 +60,23 @@ class TestTierMapsToPlan(unittest.TestCase):
     def test_identity_tier_selects_the_catalog_plan(self) -> None:
         team = self.ws.ensure_org_workspace("org_t", tier="team")
         self.assertTrue(has_capability(team, "hosted_execution"))
-        self.assertFalse(has_capability(team, "governance"))
-        sec = self.ws.ensure_org_workspace("org_s", tier="security")
-        self.assertTrue(has_capability(sec, "governance"))
+        self.assertTrue(has_capability(team, "governance"))
+
+    def test_a_former_plan_is_team(self) -> None:
+        for tier in ("coding", "business", "security"):
+            with self.subTest(tier=tier):
+                ws = self.ws.ensure_org_workspace(f"org_{tier}", tier=tier)
+                self.assertEqual(ws.plan, CATALOG["team"])
+                # the billing webhook names the plan the workspace was sold
+                again = self.ws.apply_plan(f"org_{tier}", tier)
+                assert again is not None
+                self.assertEqual(again.plan, CATALOG["team"])
+                self.assertEqual(again.subscription["plan_id"], "team")
+
+    def test_an_operators_own_plan_of_a_former_name_stays_theirs(self) -> None:
+        own = {**CATALOG, "security": {**CATALOG["team"], "name": "Ours"}}
+        ws = Workspaces(plan_catalog=own).ensure_org_workspace("org_s", tier="security")
+        self.assertEqual(ws.plan["name"], "Ours")
 
     def test_community_tier_is_the_free_plan(self) -> None:
         # identity calls the free tier "community"
@@ -82,13 +97,13 @@ class TestTierMapsToPlan(unittest.TestCase):
 
     def test_a_login_raises_to_the_identity_plan(self) -> None:
         self.ws.ensure_org_workspace("org_r", tier="community")
-        up = self.ws.ensure_org_workspace("org_r", tier="security")
+        up = self.ws.ensure_org_workspace("org_r", tier="team")
         self.assertTrue(has_capability(up, "governance"))
 
     def test_require_capability_gate(self) -> None:
-        team = self.ws.ensure_org_workspace("org_t", tier="team")
+        free = self.ws.ensure_org_workspace("org_f", tier="community")
         with self.assertRaises(EntitlementError):
-            require_capability(team, "governance")
+            require_capability(free, "governance")
 
 
 ADMIN = "ctl"
@@ -97,10 +112,10 @@ ADMIN = "ctl"
 class GovernanceDispatchTestCase(unittest.TestCase):
     def setUp(self) -> None:
         self.ws = Workspaces(plan_catalog=CATALOG)
+        self.ws.add(Workspace(id="small", name="Small", token="free-tok"))
         self.ws.add(Workspace(id="team", name="Team", token="team-tok"))
-        self.ws.add(Workspace(id="sec", name="Sec", token="sec-tok"))
+        self.ws.apply_plan("small", "free")
         self.ws.apply_plan("team", "team")
-        self.ws.apply_plan("sec", "security")
         self.server = make_runtime_server(port=0, control_token=ADMIN, workspaces=self.ws)
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         self.base = f"http://127.0.0.1:{self.server.server_address[1]}"
@@ -123,18 +138,18 @@ class GovernanceDispatchTestCase(unittest.TestCase):
         _, conn = self.call("POST", "/runtimes/connect", token, {"runtime_label": "a"})
         return str(conn["runtime_ref"])
 
-    def test_a_team_plan_cannot_run_a_governance_suite(self) -> None:
-        ref = self._runtime("team-tok")
-        status, payload = self.call("POST", "/suites/agentdojo/dispatch", "team-tok",
+    def test_the_free_plan_cannot_run_a_governance_suite(self) -> None:
+        ref = self._runtime("free-tok")
+        status, payload = self.call("POST", "/suites/agentdojo/dispatch", "free-tok",
                                     {"runtime_ref": ref})
         self.assertEqual(status, 402, payload)
         self.assertIn("governance", payload["error"])
 
-    def test_a_security_plan_may_run_a_governance_suite(self) -> None:
-        ref = self._runtime("sec-tok")
-        status, payload = self.call("POST", "/suites/agentdojo/dispatch", "sec-tok",
+    def test_a_team_plan_may_run_a_governance_suite(self) -> None:
+        ref = self._runtime("team-tok")
+        status, payload = self.call("POST", "/suites/agentdojo/dispatch", "team-tok",
                                     {"runtime_ref": ref})
-        # the governance gate PASSES for a Security plan (the run then starts;
+        # the governance gate PASSES for a Team plan (the run then starts;
         # whatever else it does, it is not a 402-governance refusal)
         self.assertNotEqual(status, 402, payload)
 

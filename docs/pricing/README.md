@@ -22,18 +22,20 @@ operator supplies the real one here. This file records the owner's tier ladder.
 
 ## The tiers
 
-Community includes a small hosted quota on purpose: a visitor's guest session
+Free includes a small hosted quota on purpose: a visitor's guest session
 runs hosted (1 runtime), and signing up must never take away what the guest
 just used. `max_hosted_runs_per_month` counts runs started on a hosted runtime
-in the calendar month (UTC); runs on your own runtime never count. Team and up
-are unlimited.
+in the calendar month (UTC); runs on your own runtime never count. Team and
+Enterprise are unlimited.
 
-| key (plan id) | tier | price | capabilities |
+| key (plan id) | plan | price | capabilities |
 |---|---|---|---|
-| `free` | Community | $0 | `hosted_execution` — 1 hosted runtime, 50 hosted runs / month |
-| `team` | Team Workspace | $299 / month | `hosted_execution` |
-| `security` | Security Workspace | $1,500 / month | `hosted_execution`, `private_registry`, `governance` |
-| `enterprise` | Enterprise Platform | $30,000 / year | `hosted_execution`, `private_registry`, `governance`, `control_plane` |
+| `free` | Free | $0 | `hosted_execution` — 1 hosted runtime, 50 hosted runs / month |
+| `team` | Team | $30 / month per developer and per production agent | all four |
+| `enterprise` | Enterprise | from $30,000 / year, by contract | all four |
+
+The price is the whole product's, counted by the Control Plane; the Lab adds
+nothing to it. `price_unit` says what `price_usd` is charged for.
 
 The `free` key is the lapse fallback (a non-active subscription drops here), so a
 catalog must always define it.
@@ -42,7 +44,8 @@ catalog must always define it.
 
 An axor-identity access token carries the org's `tier`; on first login the Lab
 provisions a workspace for the org and puts it on the catalog plan whose id
-equals the tier (`team` → the `team` plan). An unknown tier fails **closed** to
+equals the tier (`team` → the `team` plan). A license for a former plan
+(`coding`, `business`, `security`) is on `team`. An unknown tier fails **closed** to
 `free`. Machine/static tokens are unaffected.
 
 ## Capabilities
@@ -52,11 +55,9 @@ equals the tier (`team` → the `team` plan). An unknown tier fails **closed** t
 - `governance` — permission to **run** suites that declare a governance
   capability (the open format still validates and stores them anywhere; the gate
   is on execution).
-- `control_plane` — the Production Governance / Control Plane add-on
-  (governed-node operation). Sold as an add-on from ~$500/month plus per-node
-  pricing; grant it to a Security workspace with a custom plan, or use the
-  Enterprise tier which includes it. Per-node metering is an operator/billing
-  concern, not a Lab entitlement limit.
+- `control_plane` — operating production agents in the Control Plane. Team and
+  Enterprise include it; counting the agents is the Control Plane's, not a Lab
+  entitlement limit.
 
   **Lab does not enforce this one.** The first three are checked by
   `require_capability` and answer 402; `control_plane` is carried so a tier can

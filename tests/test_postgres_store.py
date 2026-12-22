@@ -293,7 +293,7 @@ class TestPostgresRegistry(unittest.TestCase):
         """A plan a restart reverted to free is a billing incident."""
         ws_id, _ = self._workspace()
         catalog = {"free": {"name": "Community"},
-                   "team": {"name": "Team Workspace", "capabilities": ["hosted_execution"]}}
+                   "team": {"name": "Team", "capabilities": ["hosted_execution"]}}
         self.registry.plan_catalog = catalog
         self.registry.apply_plan(ws_id, "team")
 
@@ -301,7 +301,7 @@ class TestPostgresRegistry(unittest.TestCase):
         reopened.plan_catalog = catalog
         workspace = reopened.get(ws_id)
         self.assertIsNotNone(workspace)
-        self.assertEqual(workspace.plan["name"], "Team Workspace")  # type: ignore[union-attr]
+        self.assertEqual(workspace.plan["name"], "Team")  # type: ignore[union-attr]
         self.assertEqual(
             workspace.subscription["plan_id"], "team")  # type: ignore[union-attr]
 

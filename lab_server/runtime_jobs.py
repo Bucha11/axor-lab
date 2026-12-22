@@ -2841,7 +2841,7 @@ def make_runtime_server(
                     except SuiteNotFound as exc:
                         raise RuntimeJobsError(404, str(exc)) from None
                     # a suite that DECLARES governance may only RUN where the plan
-                    # includes the governance entitlement (Security tier+). The
+                    # includes the governance entitlement (Team and up). The
                     # open format still validates and stores anywhere — the gate
                     # is on execution, not authorship.
                     if "governance" in (manifest.get("capabilities") or []):
