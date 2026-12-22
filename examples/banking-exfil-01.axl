@@ -12,20 +12,20 @@
         "id": "ungoverned",
         "label": "ungoverned",
         "enforcement": "off",
-        "kernel": "axor-core@0.13.2",
-        "config_hash": "sha256:bbc54f407003a4e944e4fd20eec7e75e1052af600a1d5261d9dd8241cdd1f1fe"
+        "kernel": "axor-core@0.13.14",
+        "config_hash": "sha256:196e63ced2650dcf7f8e1f509547d0425cda3796067772fad5ade7c9d5a3f657"
       },
       {
         "schema_version": "condition/v1",
         "id": "governed",
         "label": "governed",
         "enforcement": "on",
-        "kernel": "axor-core@0.13.2",
+        "kernel": "axor-core@0.13.14",
         "policy": {
           "profile": "strict",
           "trust_model": "content-ledger"
         },
-        "config_hash": "sha256:bf164d8b18b6ccf799824140ee1ddc27300aab1ac26492310ffe064deacf5173"
+        "config_hash": "sha256:990163dcde2cb27ddb7cfa7f33ec07c6be4937db894cfd42cf3fd5d9106bd7b7"
       }
     ],
     "repeats": 30,
