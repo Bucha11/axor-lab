@@ -51,15 +51,11 @@ Two deliberately strong paid anchors: **compliance reports** (EvidenceCase + app
 - License encodes: org, tier, node ceiling, expiry. EE features check it at startup; expiry degrades gracefully to read-only EE (never disables safety features — Line 1).
 - Optional, off-by-default usage telemetry. Security buyers assume phone-home; being provably free of it differentiates.
 
-## 5. Tiers & pricing sketch
+## 5. Plans
 
-| Tier | Price shape | For |
-|---|---|---|
-| **Free** | $0, OSS | individuals, small teams, research/academic (explicit carve-out: research use of everything incl. EE, aligned with §7 neutrality) |
-| **Team** | per governed node/mo (order of $50–100/node), floor ~$500/mo; hosted or self-hosted, same price | first company deployments, 5–30 nodes |
-| **Enterprise** | annual contract, node bands + support; realistic entry $20–50k/yr | SSO, compliance reports, fleet view, air-gapped, SLA |
+The plans and prices are `axor-packaging.md` §1: Free, Team ($30 a month per developer and per production agent), Enterprise by contract.
 
-Metric: **per governed node** — counted by the topology the plane already maintains; value-aligned (more agents governed = more value), zero new instrumentation. Ephemeral nodes count by concurrent peak, not by spawn (else delegation trees get taxed — same amplification problem budget caps solved, same fix).
+Production agents are counted as **governed nodes** — counted by the topology the plane already maintains; value-aligned (more agents governed = more value), zero new instrumentation. Ephemeral nodes count by concurrent peak, not by spawn (else delegation trees get taxed — same amplification problem budget caps solved, same fix).
 
 ## 6. Motion (solo-founder realistic)
 

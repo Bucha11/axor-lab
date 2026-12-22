@@ -54,19 +54,11 @@ inference: BYOK by default (don't resell expensive tokens or argue over run cost
 
 Landing-page framing stays simple: *"Includes 10,000 private trials and 100 retained EvidenceCases."*
 
-## 5. Tiers — one ladder, stitched to the CP license
+## 5. Plans — one license with the Control Plane
 
 Same Ed25519-signed, offline-verifiable license file as CP (protocol §6); Lab org-features and CP features check the *same* license. Expiry degrades to read-only EE, never disables safety (Line 1).
 
-| Tier | Price shape | Unlocks |
-|---|---|---|
-| **Community** | $0 | public Lab, local BYOK runs, public publish, small private drawer |
-| **Team** | ~$199–399/mo, card | private workspace, private scenarios/incidents, saved regression suites, shared scenarios, basic CI |
-| **Security** | ~$1,000–2,500/mo | multiple agents, production-incident workflow, scheduled regression CI + history, policy/kernel comparison, compliance exports, approval workflow |
-| **Enterprise** | $25–50k+/yr | SSO/RBAC, VPC/self-hosted runner, retention/legal-hold, audit export, SLA, private benchmark registry |
-| **Control Plane** | separate contract, per governed node | runtime enforcement (the CP monetization doc) |
-
-This is one continuous upgrade — card-swipe Team → Security → procurement Enterprise → CP expansion — not two parallel price sheets. It fixes the old gap where the only path was "free Lab → big CP Enterprise contract" (long cycle): now there's a card-swipe middle rung that monetizes the segment that *already has budget and a real agent* (a company with an incident), earlier and with less friction.
+The plans and prices are `axor-packaging.md` §1: Free, Team ($30 a month per developer and per production agent), Enterprise by contract. The Lab is part of each; it has no price of its own.
 
 ## 6. First revenue motion — the paid pilot, not an Upgrade button
 
@@ -87,7 +79,7 @@ You get cash, a real willingness-to-pay signal, the feature the buyer actually n
 ## 7. Additional revenue (on-territory, optional)
 
 - **Verified benchmark study** for an AI vendor wanting to show injection-resistance / effect-of-governance with independent reproductions: ~$10–30k, **mandatorily labeled sponsored**, methodology frozen before results (the buyer cannot edit method post-hoc — the moment they can, Lab's credibility is gone).
-- **Private benchmark registry** (Enterprise add-on): a company's own scenarios, incidents, release gates, policy versions, audit proof — potentially more valuable than the public Lab.
+- **Private benchmark registry** (Team): a company's own scenarios, incidents, release gates, policy versions, audit proof — potentially more valuable than the public Lab.
 - **Self-hosted runner** (banks/healthcare): execution stays in their infra; only metadata or a signed bundle leaves; Lab provides the control surface and verification. Standard enterprise upsell.
 
 ## 8. What NOT to sell
@@ -98,8 +90,8 @@ Access to public papers · forking a public experiment · publishing open resear
 
 ```
 Public Lab    → CAC reduction / credibility (not a direct P&L line)
-Private Lab   → $5–30k ARR per team           (standalone SaaS)
-Control Plane → $25–150k+ ARR per production customer (expansion)
+Team          → $30 a month per developer and per production agent
+Enterprise    → from $30k a year
 ```
 
-First dollars come through paid incident-to-regression pilots, not an Upgrade button — because pilots are what prove whether the EvidenceCase+regression workflow is bought as real value, or whether Lab only works as a beautiful window into Control Plane. Sequence-wise this slots into the CP motion: pilots now → Team self-serve at first ~10 external users → Security/Enterprise as compliance questions arrive.
+Paid incident-to-regression pilots are what prove whether the EvidenceCase+regression workflow is bought as real value, or whether Lab only works as a beautiful window into Control Plane. Sequence-wise: Team self-serve now, Enterprise as compliance questions arrive.

@@ -50,7 +50,7 @@ ALL_CAPABILITIES = (
     "governance",         # dispatching a suite that DECLARES governance (the open
                           # format still validates and stores anywhere: the gate is
                           # on execution, not on authorship)
-    # CARRIED, NOT GATED by Lab: the Production Governance add-on is governed-NODE
+    # CARRIED, NOT GATED by Lab: operating production agents is governed-NODE
     # operation, which happens in the Control Plane, and `architecture-boundary.md`
     # puts entitlement at platform level. Lab grants it so an identity tier and the
     # plan catalog can express it end to end; no Lab route consults it today.
@@ -85,11 +85,12 @@ DEFAULT_PLAN: dict[str, object] = {
 # contain a plan with this id.
 FREE_PLAN = "free"
 
-# axor-identity's tier names → plan ids in the catalog. Identity calls the free
-# tier "community"; the catalog calls it "free".
-# `coding` is the coding-agent plan (Claude Code / Codex seats on the Control
-# Plane); it buys nothing in the Lab beyond what Community has.
-TIER_ALIASES: dict[str, str] = {"community": FREE_PLAN, "coding": FREE_PLAN}
+# axor-identity's tier names → plan ids in the catalog, for a tier the catalog
+# has no plan of its own for. Identity calls the free tier "community"; the
+# catalog calls it "free". `coding`, `business` and `security` were plans until
+# Team replaced them: a license or a subscription for one of them is Team.
+TIER_ALIASES: dict[str, str] = {
+    "community": FREE_PLAN, "coding": "team", "business": "team", "security": "team"}
 
 # The plan a GUEST (anonymous, unregistered) hosted session runs on. It is a
 # product mechanism, not a priced tier, so it is fixed in code rather than the
@@ -320,12 +321,18 @@ class Workspaces:
             conn.execute("delete from lab_members where token_sha256=%s", (digest,))
 
     # -- billing ----------------------------------------------------------
+    def plan_id_of(self, tier: str) -> str:
+        """The catalog plan a tier or a stored plan id is on now. A plan the
+        operator's own catalog defines wins over the alias."""
+        return tier if tier in self.plan_catalog else TIER_ALIASES.get(tier, tier)
+
     def apply_plan(self, ws_id: str, plan_id: str, status: str = "active") -> Workspace | None:
         """Set a workspace's ACTIVE plan from the catalog and its subscription
         state. An 'active' subscription applies the bought plan; anything else
         falls back to free — a lapsed payment loses paid features, never keeps
         them. This is the ONE place `plan` changes after creation, called by the
         billing webhook (payment confirmed) or an admin (manual grant)."""
+        plan_id = self.plan_id_of(plan_id)
         with self._lock:
             workspace = self._by_id.get(ws_id)
             if workspace is None:
@@ -393,7 +400,7 @@ class Workspaces:
                 self._save_workspace_locked(workspace)
             current_plan = str(workspace.subscription.get("plan_id", FREE_PLAN))
         if tier is not None:
-            plan_id = TIER_ALIASES.get(tier, tier)
+            plan_id = self.plan_id_of(tier)
             if plan_id not in self.plan_catalog:
                 plan_id = FREE_PLAN
             # A login may RAISE a workspace to the plan identity says the org

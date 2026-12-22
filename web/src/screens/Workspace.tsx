@@ -63,7 +63,9 @@ function PlanCard({
         {plan.name} {current && <Tag tone="success">current</Tag>}
       </h4>
       <p className="muted small">
-        {plan.price_usd === 0 ? "free" : `$${plan.price_usd} / month`}
+        {plan.price_usd === 0
+          ? "free"
+          : `$${plan.price_usd?.toLocaleString("en-US")} / ${plan.price_period ?? "month"}${plan.price_unit ? ` ${plan.price_unit}` : ""}`}
       </p>
       <div className="grid">
         <Stat label="Suites" value={limit(plan.max_suites)} />

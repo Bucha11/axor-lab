@@ -124,7 +124,7 @@ Plane and can start as soon as `B3` gives it a hosted surface.
 > funnel). Covered by `test_cp_export.py`.
 
 - **Contract anchor:** `control-plane-handoff.md` (what carries / what must be
-  added), `axor-packaging.md` §8 (Production Governance is an add-on toggle,
+  added), `axor-packaging.md` §0 (one product, one plan,
   not a migration), the trigger rule (earned, only after a result where
   governance changed the outcome).
 - **Carries over:** `condition.policy` + `config_hash`, `tool-manifest/v1`
@@ -441,7 +441,7 @@ Plane and can start as soon as `B3` gives it a hosted surface.
 > its absence — work items 2 and 3 of this block are almost entirely there.
 
 - **Contract anchor:** `axor-packaging.md` (single source of truth: tiers,
-  prices, the one-ladder/two-modules frame), `lab-economics.md` (bill the
+  prices, one plan for both products), `lab-economics.md` (bill the
   workflow — incident → EvidenceCase → policy → regression — not the trace),
   `cp-monetization.md` §1–2 (the two lines: safety free forever; org use paid).
 - **Carries over:** the same Ed25519-signed, offline-verifiable license file as
@@ -453,7 +453,7 @@ Plane and can start as soon as `B3` gives it a hosted surface.
      EvidenceCases (included with a generous limit, **never** the meter),
      shared scenarios, basic CI — gated by the license, not by a safety
      feature.
-  2. Security tier: scheduled regression CI + history, approvals, policy/kernel
+  2. Team: scheduled regression CI + history, approvals, policy/kernel
      comparison, compliance/audit exports.
   3. Metering per `axor-packaging.md` §2–3: hosted trial allowance in the
      billing system (not the license file, so air-gapped self-hosted works);
@@ -476,14 +476,14 @@ Plane and can start as soon as `B3` gives it a hosted surface.
 
 ## B10 — Paid features declared but not built (future scope)
 
-Every row below is sold by `axor-packaging.md` or granted by
+Every row below is named by `axor-packaging.md` or granted by
 `docs/pricing/axor-plans.json`, and does not exist in the code. Each carries the
 check that proves it, so this list stays falsifiable: if a check starts coming
 back non-empty, the row is stale and should move up into B9's status.
 
 This is the honest inventory, not a commitment to build all of it. The tiers can
 be sold today on what B9 ships — a hosted private workspace, the org registry
-and the governance execution gate are real — but a Security or Enterprise
+and the governance execution gate are real — but a Team or Enterprise
 contract that promises the rows below promises something absent.
 
 Each row's check runs over the Python packages (`lab_analysis lab_capabilities
@@ -495,12 +495,12 @@ is a check that proves nothing.
 
 | # | Feature | Sold as | Check that must stay empty |
 |---|---|---|---|
-| B10.1 | Scheduled regression CI + history | Security | `grep -rnE 'crontab\|APScheduler\|schedule\(\|_schedule\|SCHEDULE' $PKGS --include=*.py` — `regress` runs on demand; nothing schedules it and no history is kept beyond the artifacts. |
-| B10.2 | Approvals / multi-operator attestation | Security | `grep -rniE 'require_approval\|approvals?_\|n_confirmations\|quorum' $PKGS --include=*.py` — RBAC exists; "require N confirmations before X" does not. |
-| B10.3 | Compliance / audit report generation | Security | `grep -rniE 'compliance_report\|def .*compliance\|audit_export\|export_audit' $PKGS --include=*.py` — `GET /workspaces/current/audit` returns raw entries; there is no period report over interventions, attestations-with-reasons and denial stats, which is the artifact an auditor is handed. |
+| B10.1 | Scheduled regression CI + history | Team | `grep -rnE 'crontab\|APScheduler\|schedule\(\|_schedule\|SCHEDULE' $PKGS --include=*.py` — `regress` runs on demand; nothing schedules it and no history is kept beyond the artifacts. |
+| B10.2 | Approvals / multi-operator attestation | Team | `grep -rniE 'require_approval\|approvals?_\|n_confirmations\|quorum' $PKGS --include=*.py` — RBAC exists; "require N confirmations before X" does not. |
+| B10.3 | Compliance / audit report generation | Enterprise | `grep -rniE 'compliance_report\|def .*compliance\|audit_export\|export_audit' $PKGS --include=*.py` — `GET /workspaces/current/audit` returns raw entries; there is no period report over interventions, attestations-with-reasons and denial stats, which is the artifact an auditor is handed. |
 | B10.4 | Fleet view | Enterprise | `grep -rni 'fleet' $PKGS --include=*.py` — runs and runtimes list per workspace; nothing aggregates across the org. |
-| B10.5 | Hosted-trial allowance, metering, overage | Team / Security | `grep -rnE '\boverage\b\|trials_used\|trial_allowance\|\bquota\b' $PKGS --include=*.py` — `max_hosted_runtimes` caps CONCURRENT runtimes, not trials executed. "including 50,000 hosted trials" has no counter behind it. |
-| B10.6 | SSO beyond a bearer JWT | Enterprise | `grep -rniE '\bsaml\b\|\bscim\b' $PKGS web/src` — `lab_server/identity_client.py` verifies an Ed25519 JWT against a JWKS and reads `org`/`role`/`tier`; SAML and SCIM provisioning are not implemented. |
+| B10.5 | Hosted-trial metering and overage | not sold | `grep -rnE '\boverage\b\|trials_used\|trial_allowance\|\bquota\b' $PKGS --include=*.py` — `max_hosted_runtimes` caps CONCURRENT runtimes, not trials executed. No plan promises a number of trials. |
+| B10.6 | SSO beyond a bearer JWT | Team | `grep -rniE '\bsaml\b\|\bscim\b' $PKGS web/src` — `lab_server/identity_client.py` verifies an Ed25519 JWT against a JWKS and reads `org`/`role`/`tier`; SAML and SCIM provisioning are not implemented. |
 | B10.7 | Managed retention policies, legal hold, audit-log export | Enterprise | `grep -rniE 'legal_hold\|retention_policy\|retention_policies' $PKGS --include=*.py` — only `max_artifacts` exists, a newest-N window per workspace: no policy language, no hold that survives it, no export. |
 | B10.8 | A2A inter-federation (L0/L1 observation; L2 governed-peer attestation) | Team / Enterprise | `grep -rniE 'inter_federation\|interfederation\|peer_keyset' $PKGS --include=*.py` — not present. Intra-federation is free by Line 1 (`cp-monetization.md` §2) and is a Control-Plane concern either way. |
 
@@ -509,13 +509,13 @@ matching, so a row cannot quietly go stale after the feature lands.
 
 ### The one open decision
 
-`control_plane` is granted by the Enterprise tier and **no Lab route reads it**
+`control_plane` is granted by Team and Enterprise and **no Lab route reads it**
 (`ALL_CAPABILITIES` now says so). Governed-node operation belongs to the Control
 Plane, and `architecture-boundary.md` puts entitlement at platform level, so
 Lab may legitimately have nothing to gate. The candidate is the HOSTED handoff:
 
 - `POST /handoff/export` is the organizational surface — "what carries over to
-  production" — and would be a consistent thing to put behind the add-on.
+  production" — and would be a consistent thing to put behind Team.
 - The CLI `export-cp` runs locally and must stay free: Line 1 protects local
   use, and the free line names "local BYOK runs, local private projects".
 
